@@ -43,6 +43,7 @@ func doReq(ctx context.Context, method, reqURL, contentType string, body []byte)
 		if contentType != "" {
 			req.Header.Set("Content-Type", contentType)
 		}
+		setBearer(ctx, req)
 		resp, err := httpClient.Do(req)
 		switch {
 		case err == nil:
@@ -81,6 +82,7 @@ func doQuery(ctx context.Context, method, reqURL, contentType string, body []byt
 	if contentType != "" {
 		req.Header.Set("Content-Type", contentType)
 	}
+	setBearer(ctx, req)
 	resp, err := httpClient.Do(req)
 	if err != nil {
 		return nil, err
@@ -153,4 +155,17 @@ func truncate(s string, n int) string {
 		return s[:n] + "..."
 	}
 	return s
+}
+
+type bearerKey struct{}
+
+// withBearer makes doReq/doQuery send "Authorization: Bearer <tok>" (used by drillo only).
+func withBearer(ctx context.Context, tok string) context.Context {
+	return context.WithValue(ctx, bearerKey{}, tok)
+}
+
+func setBearer(ctx context.Context, req *http.Request) {
+	if t, _ := ctx.Value(bearerKey{}).(string); t != "" {
+		req.Header.Set("Authorization", "Bearer "+t)
+	}
 }

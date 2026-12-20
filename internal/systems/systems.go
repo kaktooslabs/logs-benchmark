@@ -64,6 +64,8 @@ type WriteClient interface {
 // NewWriteClient returns the write client for the given engine type at addr.
 func NewWriteClient(sysType, addr string) (WriteClient, error) {
 	switch sysType {
+	case "drillo":
+		return &drillo{addr: addr}, nil
 	case "victorialogs":
 		return &victoriaLogs{addr: addr}, nil
 	case "elasticsearch":
@@ -132,6 +134,8 @@ type QueryClient interface {
 // NewQueryClient returns the query client for the given engine type at addr.
 func NewQueryClient(sysType, addr string) (QueryClient, error) {
 	switch sysType {
+	case "drillo":
+		return &drillo{addr: addr}, nil
 	case "victorialogs":
 		return &victoriaLogs{addr: addr}, nil
 	case "elasticsearch":
